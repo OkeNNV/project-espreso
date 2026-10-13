@@ -1,55 +1,57 @@
 {% extends "coffee_ordering/public/../index.html" %}
+{% load static %}
 {% block title %}Кошик{% endblock %}
 {% block content %}
-<h1 class="mb-3">Кошик</h1>
+  <header class="page-head"><h1>Кошик</h1></header>
 
-{% if items %}
-  <div class="table-responsive">
-    <table class="table table-striped align-middle bg-white">
-      <thead>
-        <tr><th>Товар</th><th>Ціна</th><th style="width:220px">Кількість</th><th>Сума</th><th></th></tr>
-      </thead>
-      <tbody>
+  {% if items %}
+    <div class="cart">
+      <section class="panel" aria-label="Товари в кошику">
         {% for item in items %}
-          <tr>
-            <td>{{ item.product.name }}</td>
-            <td>{{ item.product.price_uah }}</td>
-            <td>
-              <form method="post" action="{% url 'coffee_ordering:cart_update' item.product.id %}" class="input-group input-group-sm">
-                {% csrf_token %}
-                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" class="form-control">
-                <button class="btn btn-outline-secondary">Оновити</button>
-              </form>
-            </td>
-            <td>{{ item.get_cost_uah }}</td>
-            <td>
-              <form method="post" action="{% url 'coffee_ordering:cart_remove' item.product.id %}">
-                {% csrf_token %}
-                <button class="btn btn-outline-danger btn-sm">✕</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+          <div class="cart-row">
+            <div class="cart-row__info">
+              <img class="cart-row__img" src="{% static item.product.image_static_path %}" alt="">
+              <div>
+                <a class="cart-row__name" href="{% url 'coffee_ordering:product_detail' item.product.id %}">{{ item.product.name }}</a>
+                <div class="text-muted small">{{ item.product.price_uah }} UAH</div>
+              </div>
+            </div>
 
-  <div class="d-flex justify-content-between align-items-center">
-    <form method="post" action="{% url 'coffee_ordering:cart_clear' %}">
-      {% csrf_token %}
-      <button class="btn btn-outline-secondary">Очистити кошик</button>
-    </form>
-    <div class="d-flex align-items-center gap-3">
-      <span class="fs-5 fw-bold">Разом: {{ total_price }} UAH.</span>
-      <form method="post" action="{% url 'coffee_ordering:checkout' %}">
-        {% csrf_token %}
-        <button class="btn btn-success btn-lg">Оформити замовлення</button>
-      </form>
+            <form method="post" action="{% url 'coffee_ordering:cart_update' item.product.id %}" class="cart-row__qty">
+              {% csrf_token %}
+              {% include "includes/_qty.html" with qty_value=item.quantity qty_min=0 %}
+              <button class="btn btn-outline-secondary btn-sm">Оновити</button>
+            </form>
+
+            <div class="cart-row__cost">{{ item.get_cost_uah }} UAH</div>
+
+            <form method="post" action="{% url 'coffee_ordering:cart_remove' item.product.id %}" class="cart-row__remove">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm" aria-label="Видалити {{ item.product.name }}">✕</button>
+            </form>
+          </div>
+        {% endfor %}
+      </section>
+
+      <aside class="panel cart-summary">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <span class="text-muted">Разом</span>
+          <span class="cart-total">{{ total_price }} UAH</span>
+        </div>
+        <form method="post" action="{% url 'coffee_ordering:checkout' %}">
+          {% csrf_token %}
+          <button class="btn btn-primary btn-lg w-100">Оформити замовлення</button>
+        </form>
+        <form method="post" action="{% url 'coffee_ordering:cart_clear' %}">
+          {% csrf_token %}
+          <button class="btn btn-link text-muted w-100 mt-2">Очистити кошик</button>
+        </form>
+      </aside>
     </div>
-  </div>
-{% else %}
-  <div class="alert alert-info">
-    Кошик порожній. <a href="{% url 'coffee_ordering:menu' %}" class="alert-link">До меню</a>
-  </div>
-{% endif %}
+  {% else %}
+    <div class="panel empty">
+      <p>У кошику поки порожньо.</p>
+      <a class="btn btn-primary" href="{% url 'coffee_ordering:menu' %}">Обрати в меню</a>
+    </div>
+  {% endif %}
 {% endblock %}

@@ -2,24 +2,25 @@
 {% block title %}Активні замовлення{% endblock %}
 
 {% block content %}
-  <h1 class="mb-3">Активні замовлення</h1>
+  <header class="page-head"><h1>Активні замовлення</h1></header>
 
-  <div class="table-responsive">
-    <table class="table table-striped align-middle bg-white">
+  <div class="panel table-responsive">
+    <table class="table align-middle">
       <thead>
       <tr>
-        <th style="width: 50px;">#</th>
+        <th style="width: 70px;">№</th>
         <th>Клієнт</th>
-        <th class="text-center" style="width: 140px;">Статус</th>
+        <th class="text-center" style="width: 150px;">Статус</th>
         <th>Склад</th>
         <th>Працівник</th>
-        <th class="text-center" style="width: 210px;">Дії</th>
+        <th class="text-center" style="width: 230px;">Дії</th>
+        <th style="width: 56px;"><span class="visually-hidden">Відкрити</span></th>
       </tr>
       </thead>
       <tbody>
       {% for order in orders %}
         <tr>
-          <td><a href="{% url 'coffee_ordering:order_detail' order.id %}">{{ order.id }}</a></td>
+          <td class="fw-semibold">{{ order.id }}</td>
           <td>{{ order.user.username }}</td>
           <td class="text-center">
             {% include "coffee_ordering/public/../../includes/_status_badge.html" %}
@@ -43,7 +44,7 @@
               {% elif order.status == 'READY' %}
                 <form method="post" action="{% url 'coffee_ordering:staff_order_complete' order.id %}" class="m-0">
                   {% csrf_token %}
-                  <button class="btn btn-sm btn-success btn-action w-100">Видати</button>
+                  <button class="btn btn-sm btn-dark btn-action w-100">Видати</button>
                 </form>
               {% endif %}
               <form method="post" action="{% url 'coffee_ordering:staff_order_cancel' order.id %}" class="m-0">
@@ -52,10 +53,16 @@
               </form>
             </div>
           </td>
+          <td class="text-end">
+            <a class="icon-btn" href="{% url 'coffee_ordering:order_detail' order.id %}"
+               title="Відкрити замовлення №{{ order.id }}" aria-label="Відкрити замовлення №{{ order.id }}">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+            </a>
+          </td>
         </tr>
       {% empty %}
         <tr>
-          <td colspan="6" class="text-center text-muted py-4">Активних замовлень немає.</td>
+          <td colspan="7" class="text-center text-muted py-5">Активних замовлень немає.</td>
         </tr>
       {% endfor %}
       </tbody>

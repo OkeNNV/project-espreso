@@ -121,10 +121,13 @@ def _can_change_role(actor: User, target: User) -> bool:
 
 def _can_change_status(actor: User, target: User) -> bool:
     """
-    - адмін може змінювати статус будь-кого (крім себе);
-    - модератор лише рядових користувачів (CUSTOMER).
+        - ніхто не може змінювати статус адміністратора (ні свій, ні чужий);
+        - адмін може змінювати статус модераторів і рядових користувачів;
+        - модератор лише рядових користувачів (CUSTOMER).
     """
     if actor.pk == target.pk:
+        return False
+    if target.is_admin:
         return False
     if actor.is_admin:
         return True
