@@ -156,7 +156,6 @@ main.container { padding-block: 2rem 4rem; }
   position: absolute; top: .75rem; left: .75rem;
   background: rgba(255, 255, 255, .92);
 }
-/* The memorable bit: a hang-tag price sticker */
 .price-tag {
   position: absolute; left: 0; bottom: .9rem;
   display: inline-flex; align-items: baseline; gap: .3rem;
@@ -179,7 +178,7 @@ main.container { padding-block: 2rem 4rem; }
 .product__foot { padding: .75rem 1.1rem 1.1rem; }
 .product__foot .login-hint { display: block; text-align: center; font-weight: 500; text-decoration: none; }
 
-.buy { display: flex; gap: .5rem; }
+.buy { display: flex; flex-wrap: wrap; gap: .5rem; }
 .buy .btn { flex: 1; min-height: 2.5rem; }
 
 /* ---------- Panels & tables (staff pages, cart) ---------- */
@@ -320,3 +319,9 @@ main.container { padding-block: 2rem 4rem; }
   border: 1px solid #BFC3B8; border-radius: var(--bs-border-radius); text-decoration: none;
 }
 .icon-btn:hover { background: var(--roast); border-color: var(--roast); color: #fff; }
+
+/* ---------- Stock hint under the quantity stepper ---------- */
+.qty button.is-maxed { color: #B4B8AD; cursor: not-allowed; }
+.qty button.is-maxed:hover { background: transparent; }
+.qty-hint { flex: 0 0 100%; margin: 0; font-size: .85rem; color: var(--muted); }
+.qty-hint.is-limit { color: var(--cherry); font-weight: 500; }

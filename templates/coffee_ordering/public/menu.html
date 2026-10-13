@@ -36,6 +36,7 @@
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
                 {% include "includes/_qty.html" with qty_value=1 qty_min=1 qty_max=p.quantity %}
                 <button class="btn btn-primary">В кошик</button>
+                <p class="qty-hint" data-qty-hint aria-live="polite" {% if p.quantity > 5 %}hidden{% endif %}>Залишилось {{ p.quantity }} шт.</p>
               </form>
             {% else %}
               <a class="login-hint" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Увійдіть, щоб замовити</a>
