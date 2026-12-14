@@ -1,0 +1,35 @@
+{% extends "coffee_ordering/public/../index.html" %}
+{% load static %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'coffee_ordering:menu' %}?category={{ product.category.slug }}">← {{ product.category.name }}</a>
+
+  <article class="detail">
+    <img class="detail__img" src="{% static product.image_static_path %}" alt="{{ product.name }}">
+
+    <div class="detail__info">
+      <span class="pill">{{ product.category.name }}</span>
+      <h1>{{ product.name }}</h1>
+
+      {% if not product.is_available or product.quantity <= 0 %}
+        <div class="alert alert-warning">Товар прихований від клієнтів.</div>
+      {% endif %}
+
+      {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+      {% if product.details %}<p class="text-muted small">{{ product.details }}</p>{% endif %}
+
+      <div class="detail__price">{{ product.price_uah }} UAH</div>
+      <p class="text-muted small mb-4">В наявності: {{ product.quantity }} шт.</p>
+
+      {% if product.is_available and product.quantity > 0 %}
+        <form method="post" action="{% url 'coffee_ordering:cart_add' product.id %}" class="buy" style="max-width: 22rem;">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% include "includes/_qty.html" with qty_value=1 qty_min=1 qty_max=product.quantity %}
+          <button class="btn btn-primary">В кошик</button>
+          <p class="qty-hint" data-qty-hint aria-live="polite" {% if product.quantity > 5 %}hidden{% endif %}>Залишилось {{ product.quantity }} шт.</p>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}

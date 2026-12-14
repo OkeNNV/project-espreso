@@ -1,0 +1,38 @@
+{% extends "coffee_ordering/public/../index.html" %}
+{% block title %}Замовлення №{{ order.id }}{% endblock %}
+{% block content %}
+  <article class="ticket">
+    <div class="ticket__head">
+      <div>
+        <h1>Замовлення №{{ order.id }}</h1>
+        <div class="ticket__date">{{ order.created_at|date:"d.m.Y H:i" }}</div>
+      </div>
+      {% include "coffee_ordering/public/../../includes/_status_badge.html" %}
+    </div>
+
+    <ul class="ticket__items">
+      {% for item in items %}
+        <li>
+          <span>{{ item.quantity }} × {{ item.product.name }}</span>
+          <span class="leader"></span>
+          <span>{{ item.price_uah }} UAH</span>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="ticket__cut"></div>
+
+    <div class="ticket__foot">
+      <div>
+        <div class="text-muted small">Разом</div>
+        <div class="ticket__total">{{ order.total_price_uah }} UAH</div>
+      </div>
+      {% if order.status != 'COMPLETED' and order.status != 'CANCELED' %}
+        <form method="post" action="{% url 'coffee_ordering:order_cancel' order.id %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-danger">Скасувати</button>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}

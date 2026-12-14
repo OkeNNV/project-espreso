@@ -1,0 +1,5 @@
+<div class="qty">
+  <button type="button" data-qty-step="-1" aria-label="Менше">−</button>
+  <input type="number" name="quantity" value="{{ qty_value|default:1 }}" min="{{ qty_min|default:0 }}"{% if qty_max %} max="{{ qty_max }}"{% endif %} aria-label="Кількість">
+  <button type="button" data-qty-step="1" aria-label="Більше">+</button>
+</div>

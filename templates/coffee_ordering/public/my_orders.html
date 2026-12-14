@@ -1,0 +1,23 @@
+{% extends "coffee_ordering/public/../index.html" %}
+{% block title %}Мої замовлення{% endblock %}
+{% block content %}
+  <header class="page-head"><h1>Мої замовлення</h1></header>
+
+  {% for order in orders %}
+    <a href="{% url 'coffee_ordering:order_detail' order.id %}" class="order-row">
+      <span>
+        <span class="order-row__no">№{{ order.id }}</span>
+        <span class="order-row__date">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+      </span>
+      <span class="order-row__side">
+        {% include "coffee_ordering/public/../../includes/_status_badge.html" %}
+        <span>{{ order.total_price_uah }} UAH</span>
+      </span>
+    </a>
+  {% empty %}
+    <div class="panel empty">
+      <p>Ви ще нічого не замовляли.</p>
+      <a class="btn btn-primary" href="{% url 'coffee_ordering:menu' %}">Обрати в меню</a>
+    </div>
+  {% endfor %}
+{% endblock %}

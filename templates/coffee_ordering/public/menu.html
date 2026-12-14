@@ -1,0 +1,58 @@
+{% extends "coffee_ordering/public/../index.html" %}
+{% load static %}
+{% block title %}Меню{% endblock %}
+{% block content %}
+  <header class="page-head">
+    <h1>Меню</h1>
+    <p>Замовте наперед — напій буде готовий до вашого приходу.</p>
+  </header>
+
+  <nav class="chips" aria-label="Категорії">
+    <a class="chip {% if not active_category %}active{% endif %}" href="{% url 'coffee_ordering:menu' %}">Всі</a>
+    {% for c in categories %}
+      <a class="chip {% if active_category == c.slug %}active{% endif %}" href="?category={{ c.slug }}">{{ c.name }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xxl-4 g-4">
+    {% for p in products %}
+      <div class="col">
+        <article class="product">
+          <a class="product__media" href="{% url 'coffee_ordering:product_detail' p.id %}" tabindex="-1" aria-hidden="true">
+            <img src="{% static p.image_static_path %}" alt="" loading="lazy">
+            <span class="pill product__cat">{{ p.category.name }}</span>
+            <span class="price-tag">{{ p.price_uah }} <small>UAH</small></span>
+          </a>
+          <div class="product__body">
+            <h2 class="product__title">
+              <a href="{% url 'coffee_ordering:product_detail' p.id %}">{{ p.name }}</a>
+            </h2>
+            {% if p.description %}<p class="product__desc">{{ p.description }}</p>{% endif %}
+          </div>
+          <div class="product__foot">
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'coffee_ordering:cart_add' p.id %}" class="buy">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% include "includes/_qty.html" with qty_value=1 qty_min=1 qty_max=p.quantity %}
+                <button class="btn btn-primary">В кошик</button>
+                <p class="qty-hint" data-qty-hint aria-live="polite" {% if p.quantity > 5 %}hidden{% endif %}>Залишилось {{ p.quantity }} шт.</p>
+              </form>
+            {% else %}
+              <a class="login-hint" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Увійдіть, щоб замовити</a>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="panel empty">
+          <p>У цій категорії поки нічого немає.</p>
+          <a class="btn btn-primary" href="{% url 'coffee_ordering:menu' %}">Показати все меню</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% include "includes/_pagination.html" with page_obj=products %}
+{% endblock %}

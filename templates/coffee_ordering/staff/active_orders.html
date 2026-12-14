@@ -1,0 +1,71 @@
+{% extends "coffee_ordering/public/../index.html" %}
+{% block title %}Активні замовлення{% endblock %}
+
+{% block content %}
+  <header class="page-head"><h1>Активні замовлення</h1></header>
+
+  <div class="panel table-responsive">
+    <table class="table align-middle">
+      <thead>
+      <tr>
+        <th style="width: 70px;">№</th>
+        <th>Клієнт</th>
+        <th class="text-center" style="width: 150px;">Статус</th>
+        <th>Склад</th>
+        <th>Працівник</th>
+        <th class="text-center" style="width: 230px;">Дії</th>
+        <th style="width: 56px;"><span class="visually-hidden">Відкрити</span></th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for order in orders %}
+        <tr>
+          <td class="fw-semibold">{{ order.id }}</td>
+          <td>{{ order.user.username }}</td>
+          <td class="text-center">
+            {% include "coffee_ordering/public/../../includes/_status_badge.html" %}
+          </td>
+          <td class="small">
+            {% for item in order.items.all %}{{ item.quantity }} × {{ item.product.name }}<br>{% endfor %}
+          </td>
+          <td>{{ order.handler.username|default:"—" }}</td>
+          <td>
+            <div class="d-inline-flex justify-content-center w-100 gap-2">
+              {% if order.status == 'NEW' %}
+                <form method="post" action="{% url 'coffee_ordering:staff_order_accept' order.id %}" class="m-0">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-primary btn-action w-100">Прийняти</button>
+                </form>
+              {% elif order.status == 'IN_PROGRESS' %}
+                <form method="post" action="{% url 'coffee_ordering:staff_order_ready' order.id %}" class="m-0">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-warning btn-action w-100">Готово</button>
+                </form>
+              {% elif order.status == 'READY' %}
+                <form method="post" action="{% url 'coffee_ordering:staff_order_complete' order.id %}" class="m-0">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-dark btn-action w-100">Видати</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{% url 'coffee_ordering:staff_order_cancel' order.id %}" class="m-0">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger btn-action w-100">Скасувати</button>
+              </form>
+            </div>
+          </td>
+          <td class="text-end">
+            <a class="icon-btn" href="{% url 'coffee_ordering:order_detail' order.id %}"
+               title="Відкрити замовлення №{{ order.id }}" aria-label="Відкрити замовлення №{{ order.id }}">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-5">Активних замовлень немає.</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
